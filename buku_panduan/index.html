@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    body {
+        font-family: 'Times New Roman', Times, serif; # Standard for docs
+        line-height: 1.6;
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 20px;
+        color: #000;
+    }
+    h1, h2, h3 {
+        color: #2E74B5;
+        font-family: Arial, sans-serif;
+    }
+    h1 { border-bottom: 2px solid #2E74B5; padding-bottom: 10px; }
+    h2 { border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-top: 30px; }
+    code {
+        background-color: #f4f4f4;
+        padding: 2px 5px;
+        font-family: Consolas, monospace;
+        border-radius: 3px;
+    }
+    pre {
+        background-color: #f4f4f4;
+        padding: 15px;
+        border-radius: 5px;
+        overflow-x: auto;
+        border: 1px solid #ddd;
+    }
+    blockquote {
+        border-left: 4px solid #2E74B5;
+        margin: 0;
+        padding-left: 20px;
+        color: #555;
+    }
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 20px 0;
+    }
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+    }
+    th {
+        background-color: #2E74B5;
+        color: white;
+    }
+</style>
+</head>
+<body>
+<h1>📘 BUKU PANDUAN LENGKAP</h1>
+<h1>SISTEM ABSENSI PERPUSTAKAAN DIGITAL</h1>
+<p><strong>Versi 1.0</strong></p>
+<hr>
+<h2>📋 DAFTAR ISI</h2>
+<p>1. <a href="#1-pendahuluan">PENDAHULUAN</a></p>
+<p>   - <a href="#11-deskripsi-sistem">Deskripsi Sistem</a></p>
+<p>   - <a href="#12-fitur-utama">Fitur Utama</a></p>
+<p>   - <a href="#13-persiapan">Persiapan</a></p>
+<p>2. <a href="#2-panduan-instalasi--setup">PANDUAN INSTALASI & SETUP</a></p>
+<p>   - <a href="#langkah-1-setup-google-sheets">Langkah 1: Setup Google Sheets</a></p>
+<p>   - <a href="#langkah-2-setup-google-apps-script-backend">Langkah 2: Setup Google Apps Script (Backend)</a></p>
+<p>   - <a href="#langkah-3-deploy-web-app">Langkah 3: Deploy Web App</a></p>
+<p>   - <a href="#langkah-4-konfigurasi-frontend">Langkah 4: Konfigurasi Frontend</a></p>
+<p>   - <a href="#langkah-5-testing-sistem">Langkah 5: Testing Sistem</a></p>
+<p>   - <a href="#langkah-6-hosting-menyebarkan-website">Langkah 6: Hosting (Menyebarkan Website)</a></p>
+<p>3. <a href="#3-panduan-penggunaan">PANDUAN PENGGUNAAN</a></p>
+<p>   - <a href="#31-untuk-siswa-pengunjung">Untuk Siswa (Pengunjung)</a></p>
+<p>   - <a href="#32-untuk-petugas-perpustakaan">Untuk Petugas Perpustakaan</a></p>
+<p>   - <a href="#33-untuk-adminmanajemen">Untuk Admin/Manajemen</a></p>
+<p>4. <a href="#4-maintenance--troubleshooting">MAINTENANCE & TROUBLESHOOTING</a></p>
+<p>   - <a href="#41-pemeliharaan-data">Pemeliharaan Data</a></p>
+<p>   - <a href="#42-masalah-umum--solusi">Masalah Umum & Solusi</a></p>
+<p>5. <a href="#5-lampiran">LAMPIRAN</a></p>
+<hr>
+<h2 id="1-pendahuluan">1. PENDAHULUAN</h2>
+<h3 id="11-deskripsi-sistem">1.1. Deskripsi Sistem</h3>
+<p>Sistem Absensi Perpustakaan ini adalah aplikasi berbasis web yang dirancang untuk mempermudah pencatatan kunjungan siswa ke perpustakaan. Sistem ini menggantikan buku tamu manual dengan sistem digital yang cepat, akurat, dan real-time.</p>
+<p>Siswa cukup memasukkan Nomor Induk Siswa Nasional (NISN) mereka saat datang dan pulang. Sistem akan otomatis mendeteksi apakah siswa tersebut sedang MASUK atau KELUAR, serta menghitung durasi kunjungan secara otomatis.</p>
+<h3 id="12-fitur-utama">1.2. Fitur Utama</h3>
+<ul>
+<li>  <strong>Smart Detection</strong>: Otomatis mendeteksi status MASUK atau KELUAR tanpa perlu tombol tambahan.</li>
+<li>  <strong>Real-time Database</strong>: Data langsung tersimpan di Google Sheets yang bisa diakses kapan saja.</li>
+<li>  <strong>Validasi Data</strong>: Memastikan NISN terdaftar dan valid sebelum mencatat kehadiran.</li>
+<li>  <strong>Laporan Otomatis</strong>: Fitur untuk menghasilkan rekap kunjungan harian dan laporan bulanan beserta statistik durasi.</li>
+<li>  <strong>Responsif</strong>: Tampilan dapat diakses dengan baik melalui Komputer, Tablet, maupun HP.</li>
+</ul>
+<h3 id="13-persiapan">1.3. Persiapan</h3>
+<p>Sebelum memulai instalasi, pastikan Anda memiliki:</p>
+<p>1.  <strong>Akun Google</strong> (Gmail) aktif.</p>
+<p>2.  <strong>Browser</strong> (Google Chrome, Firefox, atau Safari).</p>
+<p>3.  <strong>Data Siswa</strong> (NISN dan Nama) dalam format Excel/CSV untuk diimpor.</p>
+<p>4.  <strong>Koneksi Internet</strong> yang stabil.</p>
+<p>5.  <strong>Text Editor</strong> sederhana (seperti Notepad, Sublime Text, atau VS Code) untuk mengedit sedikit kode.</p>
+<hr>
+<h2 id="2-panduan-instalasi--setup">2. PANDUAN INSTALASI & SETUP</h2>
+<p>Bagian ini menjelaskan cara membangun sistem ini dari nol sampai siap digunakan.</p>
+<h3 id="langkah-1-setup-google-sheets">Langkah 1: Setup Google Sheets</h3>
+<p>Google Sheets berfungsi sebagai database tempat menyimpan data siswa dan riwayat absensi.</p>
+<p>1.  Buka <a href="https://sheets.google.com">Google Sheets</a> dan buat <strong>Spreadsheet Baru (Blank)</strong>.</p>
+<p>2.  Ubah nama spreadsheet (di pojok kiri atas) menjadi: <strong>Absensi Perpustakaan</strong>.</p>
+<p>3.  <strong>SETUP SHEET 1: Data Siswa</strong></p>
+<ul>
+<li>  Ubah nama sheet "Sheet1" menjadi <code>DataSiswa</code> (Perhatikan huruf besar/kecil, tanpa spasi).</li>
+<li>  Di sel <strong>A1</strong>, ketik: <code>NISN</code></li>
+<li>  Di sel <strong>B1</strong>, ketik: <code>Nama</code></li>
+<li>  Masukkan data siswa di bawahnya (mulai baris 2). Contoh:</li>
+<li>  A2: <code>1234567890</code>, B2: <code>Ahmad Fauzi</code></li>
+<li>  A3: <code>0987654321</code>, B3: <code>Siti Nurhaliza</code></li>
+</ul>
+<p>    <em>   </em>Tips: Anda bisa copy-paste dari data Excel yang sudah ada.*</p>
+<p>4.  <strong>SETUP SHEET 2: Data Absensi</strong></p>
+<ul>
+<li>  Klik tanda <code>+</code> di bawah untuk menambah sheet baru.</li>
+<li>  Ubah namanya menjadi <code>DataAbsensiPerpus</code>.</li>
+<li>  Isi Header (Baris 1):</li>
+<li>  A1: <code>Timestamp</code></li>
+<li>  B1: <code>NISN</code></li>
+<li>  C1: <code>Nama</code></li>
+<li>  D1: <code>Status</code></li>
+</ul>
+<p>5.  <strong>SETUP SHEET 3: Rekap Bulanan</strong></p>
+<ul>
+<li>  Klik tanda <code>+</code> lagi untuk menambah sheet baru.</li>
+<li>  Ubah namanya menjadi <code>RekapBulanan</code>.</li>
+<li>  Isi Header (Baris 1):</li>
+<li>  A1: <code>Tanggal</code></li>
+<li>  B1: <code>NISN</code></li>
+<li>  C1: <code>Waktu Masuk</code></li>
+<li>  D1: <code>Waktu Keluar</code></li>
+<li>  E1: <code>Durasi (menit)</code></li>
+</ul>
+<h3 id="langkah-2-setup-google-apps-script-backend">Langkah 2: Setup Google Apps Script (Backend)</h3>
+<p>Google Apps Script berfungsi sebagai "otak" yang memproses data dari website ke Google Sheets.</p>
+<p>1.  Di Google Sheets tadi, klik menu <strong>Extensions</strong> > <strong>Apps Script</strong>.</p>
+<p>2.  Akan terbuka tab baru berisi editor kode.</p>
+<p>3.  Hapus semua kode yang ada di file <code>Code.gs</code>.</p>
+<p>4.  Copy seluruh isi kode dari file <code>google-apps-script.gs</code> yang ada di folder proyek ini.</p>
+<p>5.  Paste ke dalam editor Apps Script.</p>
+<p>6.  Klik ikon 💾 (Save) dan beri nama proyek: <strong>Absensi Perpus Backend</strong>.</p>
+<p>7.  <strong>Jalankan Setup Awal</strong>:</p>
+<ul>
+<li>  Di toolbar atas, pilih fungsi <code>setupSpreadsheet</code>.</li>
+<li>  Klik tombol <strong>Run</strong> (▶).</li>
+<li>  Akan muncul permintaan izin (<strong>Authorization Required</strong>).</li>
+<li>  Klik <strong>Review Permissions</strong> > Pilih Akun Google > <strong>Advanced</strong> > <strong>Go to Absensi Perpus Backend (unsafe)</strong> > <strong>Allow</strong>.</li>
+<li>  Tunggu hingga muncul pesan "Setup Selesai". Ini memastikan format Sheet Anda sudah benar.</li>
+</ul>
+<h3 id="langkah-3-deploy-web-app">Langkah 3: Deploy Web App</h3>
+<p>Langkah ini akan membuat "alamat" agar website bisa mengirim data ke Google Sheets.</p>
+<p>1.  Di editor Apps Script, klik tombol <strong>Deploy</strong> (biru, pojok kanan atas) > <strong>New deployment</strong>.</p>
+<p>2.  Klik ikon roda gigi (Select type) > pilih <strong>Web app</strong>.</p>
+<p>3.  Isi konfigurasi berikut dengan <strong>SANGAT TELITI</strong>:</p>
+<ul>
+<li>  <strong>Description</strong>: <code>Versi 1.0</code></li>
+<li>  <strong>Execute as</strong>: <code>Me</code> (email anda)</li>
+<li>  <strong>Who has access</strong>: <code>Anyone</code> (Siapa saja) -> <strong>PENTING! Jangan salah pilih.</strong></li>
+</ul>
+<p>4.  Klik <strong>Deploy</strong>.</p>
+<p>5.  Akan muncul <strong>Web App URL</strong> (link panjang berawalan <code>https://script.google.com/...</code>).</p>
+<p>6.  <strong>COPY</strong> URL tersebut dan simpan di Notepad. Anda akan membutuhkannya di langkah berikutnya.</p>
+<h3 id="langkah-4-konfigurasi-frontend">Langkah 4: Konfigurasi Frontend</h3>
+<p>Sekarang kita akan menyambungkan tampilan website (<code>index.html</code>) dengan backend yang baru saja dibuat.</p>
+<p>1.  Buka file <code>script.js</code> di folder proyek Anda menggunakan Text Editor.</p>
+<p>2.  Cari bagian paling atas:</p>
+<p>    <pre><code class="language-javascript"></p>
+<p>    const CONFIG = {</p>
+<p>        // IMPORTANT: Ganti dengan URL Web App Google Apps Script Anda</p>
+<p>        WEB_APP_URL: 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE',</p>
+<p>    </code></pre></p>
+<p>3.  Hapus teks <code>PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE</code> dan ganti dengan URL Web App yang tadi Anda copy.</p>
+<ul>
+<li>  Pastikan URL diapit tanda kutip <code>' '</code>.</li>
+<li>  Contoh hasil: <code>WEB_APP_URL: 'https://script.google.com/macros/s/AKfy.../exec',</code></li>
+</ul>
+<p>4.  Simpan file <code>script.js</code> (Ctrl+S).</p>
+<h3 id="langkah-5-testing-sistem">Langkah 5: Testing Sistem</h3>
+<p>Sebelum digunakan oleh orang banyak, kita harus pastikan sistem berjalan lancar.</p>
+<p>1.  Buka file <code>index.html</code> dengan browser (Chrome).</p>
+<p>2.  Masukkan salah satu NISN yang ada di <code>DataSiswa</code> (contoh: <code>1234567890</code>).</p>
+<p>3.  Klik <strong>Catat Kehadiran</strong>.</p>
+<p>4.  Sistem harus menampilkan pesan sukses <strong>"🟢 Masuk Tercatat!"</strong>.</p>
+<p>5.  Cek di Google Sheets (sheet <code>DataAbsensiPerpus</code>), pastikan data baru muncul.</p>
+<p>6.  Coba masukkan NISN yang sama sekali lagi.</p>
+<p>7.  Sistem harus menampilkan pesan <strong>"🔴 Keluar Tercatat!"</strong>.</p>
+<h3 id="langkah-6-hosting-menyebarkan-website">Langkah 6: Hosting (Menyebarkan Website)</h3>
+<p>Agar bisa diakses dari HP atau komputer lain tanpa perlu copy file, website perlu di-online-kan.</p>
+<p>Cara termudah dan gratis adalah menggunakan <strong>GitHub Pages</strong> atau <strong>Netlify</strong>.</p>
+<p><strong>Cara Cepat dengan Netlify (Drag & Drop):</strong></p>
+<p>1.  Buka <a href="https://app.netlify.com/drop">Netlify Drop</a>.</p>
+<p>2.  Tarik (drag) folder proyek <code>absen-perpus-busora</code> ke area yang disediakan di browser.</p>
+<p>3.  Tunggu upload selesai.</p>
+<p>4.  Website Anda sudah online! Anda akan mendapatkan link website (contoh: <code>random-name.netlify.app</code>).</p>
+<hr>
+<h2 id="3-panduan-penggunaan">3. PANDUAN PENGGUNAAN</h2>
+<h3 id="31-untuk-siswa-pengunjung">3.1. Untuk Siswa (Pengunjung)</h3>
+<p>Siswa tidak perlu login. Langkah penggunaannya sangat sederhana:</p>
+<p>1.  <strong>Buka Website</strong>: Akses link website absensi yang telah disediakan (bisa lewat scan QR Code).</p>
+<p>2.  <strong>Input NISN</strong>: Ketik Nomor Induk Siswa Nasional (NISN) Anda pada kolom yang tersedia.</p>
+<p>3.  <strong>Submit</strong>: Tekan tombol "Catat Kehadiran" atau Enter.</p>
+<p>4.  <strong>Konfirmasi</strong>:</p>
+<ul>
+<li>  Jika Anda baru datang, layar akan hijau bertuliskan <strong>"Masuk Tercatat"</strong>.</li>
+<li>  Jika Anda mau pulang, layar akan merah bertuliskan <strong>"Keluar Tercatat"</strong>.</li>
+<li>  Pastikan Nama yang muncul adalah nama Anda.</li>
+</ul>
+<h3 id="32-untuk-petugas-perpustakaan">3.2. Untuk Petugas Perpustakaan</h3>
+<p>Petugas memiliki kontrol penuh melalui Google Sheets.</p>
+<p><strong>A. Menambah Data Siswa Baru</strong></p>
+<p>1.  Buka Google Sheets Absensi.</p>
+<p>2.  Masuk ke sheet <code>DataSiswa</code>.</p>
+<p>3.  Tambahkan NISN dan Nama di baris paling bawah. Data akan langsung dikenali sistem.</p>
+<p><strong>B. Melihat Siapa yang Sedang di Perpustakaan</strong></p>
+<p>1.  Lihat sheet <code>DataAbsensiPerpus</code>.</p>
+<p>2.  Data terbaru ada di paling bawah.</p>
+<p>3.  Status "MASUK" berarti siswa tersebut baru saja tap-in.</p>
+<p><strong>C. Membuat Laporan Bulanan</strong></p>
+<p>1.  Di Google Sheets, lihat menu di bagian atas (sebelah Help), ada menu baru bernama <strong>"📚 Absensi Perpustakaan"</strong>.</p>
+<p>2.  Klik <strong>"📈 Generate Laporan Bulanan"</strong>.</p>
+<p>3.  Masukkan bulan dan tahun (contoh: <code>12/2025</code>).</p>
+<p>4.  Tunggu sebentar, sistem akan membuat sheet baru (misal: <code>Laporan_Desember_2025</code>) yang berisi rekap total kunjungan dan durasi per siswa.</p>
+<h3 id="33-untuk-adminmanajemen">3.3. Untuk Admin/Manajemen</h3>
+<p>Admin bertanggung jawab atas keamanan dan backup data.</p>
+<p>1.  <strong>Backup Data</strong>: Lakukan _File > Download > Microsoft Excel_ setiap akhir bulan sebagai arsip offline.</p>
+<p>2.  <strong>Keamanan</strong>: Jangan bagikan akses edit Google Sheets kepada siswa. Siswa hanya butuh link website-nya saja.</p>
+<hr>
+<h2 id="4-maintenance--troubleshooting">4. MAINTENANCE & TROUBLESHOOTING</h2>
+<h3 id="41-pemeliharaan-data">4.1. Pemeliharaan Data</h3>
+<ul>
+<li>  <strong>Sheet Penuh</strong>: Google Sheets bisa menampung jutaan baris, tapi performa bisa melambat jika sudah puluhan ribu. Jika sheet <code>DataAbsensiPerpus</code> sudah sangat banyak, Anda bisa memindahkan data lama ke file Spreadsheet lain (Arsip), lalu hapus baris-baris lama di file utama agar sistem tetap cepat.</li>
+</ul>
+<h3 id="42-masalah-umum--solusi">4.2. Masalah Umum & Solusi</h3>
+<p><strong>Q: Website menampilkan error "NISN tidak terdaftar".</strong></p>
+<p><strong>A:</strong> Cek sheet <code>DataSiswa</code>. Pastikan NISN siswa tersebut sudah ada di sana dan formatnya benar (angka, tidak pakai spasi).</p>
+<p><strong>Q: Website loading terus saat submit.</strong></p>
+<p><strong>A:</strong> Cek koneksi internet. Jika internet lancar, kemungkinan URL Web App di <code>script.js</code> salah, atau kuota eksekusi Google Apps Script (sangat jarang terjadi) habis.</p>
+<p><strong>Q: Data tidak masuk ke Google Sheet.</strong></p>
+<p><strong>A:</strong></p>
+<p>1. Pastikan saat Deploy Web App, bagian "Who has access" dipilih "Anyone". Jika dipilih "Me" atau "Anyone with Google Account", sistem tidak akan jalan untuk siswa publik.</p>
+<p>2. Coba Deploy ulang (Manage Deployments > Edit > New Version) jika Anda habis mengedit kode Apps Script.</p>
+<p><strong>Q: Status siswa salah (Harusnya Keluar tapi tercatat Masuk).</strong></p>
+<p><strong>A:</strong> Ini terjadi jika siswa lupa absen pulang kemarin. Sistem melihat status terakhir "Masuk", jadi tap berikutnya dianggap "Keluar". Petugas bisa memperbaiki manual di sheet <code>DataAbsensiPerpus</code> dengan menghapus/mengedit baris status terakhir siswa tersebut.</p>
+<hr>
+<h2 id="5-lampiran">5. LAMPIRAN</h2>
+<p><strong>Daftar File Sistem:</strong></p>
+<ul>
+<li>  <code>index.html</code>: File tampilan utama website.</li>
+<li>  <code>styles.css</code>: File desain/gaya tampilan.</li>
+<li>  <code>script.js</code>: Kode logika frontend website.</li>
+<li>  <code>google-apps-script.gs</code>: Kode backend untuk Google Spreadsheet.</li>
+</ul>
+<hr>
+<p><em>Dibuat untuk Manajemen Perpustakaan Sekolah</em></p>
+<p><em>Desember 2025</em></p>
+</body>
+</html>

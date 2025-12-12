@@ -1,0 +1,28 @@
+{
+  "name": "absen-perpus-busora",
+  "version": "1.0.0",
+  "description": "Sistem Absensi Perpustakaan dengan Google Sheets",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server -p 8080 -o",
+    "dev": "npx live-server --port=8080 --open=index.html",
+    "test": "npx http-server -p 8080 -o test.html"
+  },
+  "keywords": [
+    "absensi",
+    "perpustakaan",
+    "google-sheets",
+    "attendance",
+    "library"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/absen-perpus-busora.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/absen-perpus-busora/issues"
+  },
+  "homepage": "https://github.com/yourusername/absen-perpus-busora#readme"
+}
