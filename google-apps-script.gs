@@ -19,7 +19,8 @@ const COLUMNS = {
   TIMESTAMP: 0,
   NISN: 1,
   NAMA: 2,
-  STATUS: 3
+  STATUS: 3,
+  TUJUAN: 4
 };
 
 /**
@@ -360,6 +361,18 @@ function doPost(e) {
     
     // Normalize input
     nisn = nisn ? nisn.toString().trim() : '';
+    
+    // Ambil parameter tujuan
+    let tujuan = '';
+    if (e && e.parameter && e.parameter.tujuan) {
+      tujuan = e.parameter.tujuan;
+    } else if (e && e.postData && e.postData.contents) {
+      try {
+        const json = JSON.parse(e.postData.contents);
+        if (json.tujuan) tujuan = json.tujuan;
+      } catch (err) {}
+    }
+    tujuan = tujuan ? tujuan.trim() : '-';
 
     // 2. Validasi Input
     if (nisn === '') {
@@ -393,7 +406,7 @@ function doPost(e) {
     
     // 5. Simpan ke Database
     const timestamp = new Date();
-    const success = recordAbsensi(nisn, namaSiswa, newStatus, timestamp);
+    const success = recordAbsensi(nisn, namaSiswa, newStatus, tujuan, timestamp);
     
     if (!success) {
       return createJsonResponse({
@@ -407,8 +420,9 @@ function doPost(e) {
       nisn: nisn,
       nama: namaSiswa,
       status: newStatus, // Penting: Script JS mengharapkan ini
+      tujuan: tujuan,
       timestamp: timestamp.toISOString(),
-      message: `Berhasil mencatat status: ${newStatus}`
+      message: `Berhasil mencatat status: ${newStatus} (${tujuan})`
     });
     
   } catch (error) {
@@ -508,16 +522,20 @@ function getLastStatus(nisn) {
 /**
  * Catat absensi dan update Cache
  */
-function recordAbsensi(nisn, nama, status, timestamp) {
+function recordAbsensi(nisn, nama, status, tujuan, timestamp) {
   try {
     const sheet = getDataSheet();
     
     // 1. Tulis ke Sheet (Operasi Fisik - Wajib)
+    const finalTujuan = tujuan ? String(tujuan) : '-';
+    Logger.log(`Writing row: ${nisn}, ${status}, ${finalTujuan}`);
+    
     sheet.appendRow([
       timestamp,
       "'" + nisn.toString(),
       nama,
-      status
+      status,
+      finalTujuan
     ]);
     
     // 2. Update Cache (Agar request berikutnya instan)
@@ -676,7 +694,7 @@ function setupSpreadsheet() {
   }
   
   // Setup headers
-  const headers = ['Timestamp', 'NISN', 'Nama', 'Status'];
+  const headers = ['Timestamp', 'NISN', 'Nama', 'Status', 'Tujuan'];
   dataSheet.getRange(1, 1, 1, headers.length).setValues([headers]);
   
   // Format header
@@ -694,6 +712,7 @@ function setupSpreadsheet() {
   dataSheet.setColumnWidth(2, 120); // NISN
   dataSheet.setColumnWidth(3, 200); // Nama
   dataSheet.setColumnWidth(4, 100); // Status
+  dataSheet.setColumnWidth(5, 200); // Tujuan
   
   // 3. Setup Rekap Sheet
   let rekapSheet = ss.getSheetByName(SHEET_CONFIG.REKAP_SHEET_NAME);
@@ -702,7 +721,7 @@ function setupSpreadsheet() {
   }
   
   // Setup rekap headers
-  const rekapHeaders = ['Tanggal', 'NISN', 'Waktu Masuk', 'Waktu Keluar', 'Durasi (menit)'];
+  const rekapHeaders = ['Tanggal', 'NISN', 'Nama', 'Tujuan', 'Waktu Masuk', 'Waktu Keluar', 'Durasi (menit)'];
   rekapSheet.getRange(1, 1, 1, rekapHeaders.length).setValues([rekapHeaders]);
   
   // Format rekap header
@@ -716,11 +735,13 @@ function setupSpreadsheet() {
   rekapSheet.setFrozenRows(1);
   
   // Set column widths
-  rekapSheet.setColumnWidth(1, 120); // Tanggal
+  rekapSheet.setColumnWidth(1, 100); // Tanggal
   rekapSheet.setColumnWidth(2, 120); // NISN
-  rekapSheet.setColumnWidth(3, 150); // Waktu Masuk
-  rekapSheet.setColumnWidth(4, 150); // Waktu Keluar
-  rekapSheet.setColumnWidth(5, 120); // Durasi
+  rekapSheet.setColumnWidth(3, 150); // Nama
+  rekapSheet.setColumnWidth(4, 150); // Tujuan
+  rekapSheet.setColumnWidth(5, 100); // Masuk
+  rekapSheet.setColumnWidth(6, 100); // Keluar
+  rekapSheet.setColumnWidth(7, 100); // Durasi
   
   Logger.log('Spreadsheet setup complete!');
   SpreadsheetApp.getUi().alert(
@@ -797,6 +818,12 @@ function generateRekap() {
     return;
   }
   
+  // 0. Update Headers di Rekap Sheet (to ensure 'Tujuan' exists)
+  const rekapHeaders = ['Tanggal', 'NISN', 'Nama', 'Tujuan', 'Waktu Masuk', 'Waktu Keluar', 'Durasi (menit)'];
+  rekapSheet.getRange(1, 1, 1, rekapHeaders.length).setValues([rekapHeaders]);
+  const rekapHeaderRange = rekapSheet.getRange(1, 1, 1, rekapHeaders.length);
+  rekapHeaderRange.setFontWeight('bold').setBackground('#764ba2').setFontColor('#ffffff');
+
   // Clear existing data (except header)
   const lastRow = rekapSheet.getLastRow();
   if (lastRow > 1) {
@@ -805,13 +832,13 @@ function generateRekap() {
   
   // Get all data from DataAbsensiPerpus
   let rawData = dataSheet.getDataRange().getValues();
+  if (rawData.length <= 1) return; // No data
   
   // Pisahkan header dan content
   const header = rawData[0];
   let content = rawData.slice(1);
   
   // 1. SORT DATA BY TIMESTAMP (Ascending)
-  // Penting untuk memastikan urutan kronologis yang benar
   content.sort((a, b) => {
     const dateA = new Date(a[COLUMNS.TIMESTAMP]);
     const dateB = new Date(b[COLUMNS.TIMESTAMP]);
@@ -830,6 +857,7 @@ function generateRekap() {
     const nisn = row[COLUMNS.NISN];
     const nama = row[COLUMNS.NAMA];
     const status = row[COLUMNS.STATUS];
+    const tujuan = row[COLUMNS.TUJUAN] || '-'; // Capture purpose
     
     // Skip if not MASUK or empty
     if (status !== STATUS.MASUK || !nisn) continue;
@@ -846,7 +874,6 @@ function generateRekap() {
       const nextStatus = nextRow[COLUMNS.STATUS];
       
       // Found matching KELUAR for same NISN
-      // Gunakan String() untuk antisipasi perbedaan tipe data (number vs string)
       if (String(nextNisn).trim() === String(nisn).trim() && nextStatus === STATUS.KELUAR) {
         keluarTime = new Date(nextRow[COLUMNS.TIMESTAMP]);
         keluarIndex = j;
@@ -860,7 +887,6 @@ function generateRekap() {
       const diff = (keluarTime - timestamp) / (1000 * 60); // convert to minutes
       duration = Math.round(diff);
       
-      // Sanity check: Durasi tidak masuk akal (> 12 jam), mungkin lupa tap out hari sebelumnya
       if (duration > 720) {
         duration = 'Invalid (>12h)';
       }
@@ -871,6 +897,7 @@ function generateRekap() {
       Utilities.formatDate(timestamp, Session.getScriptTimeZone(), 'dd/MM/yyyy'),
       nisn.toString(),
       nama || '',
+      tujuan,
       Utilities.formatDate(timestamp, Session.getScriptTimeZone(), 'HH:mm:ss'),
       keluarTime ? Utilities.formatDate(keluarTime, Session.getScriptTimeZone(), 'HH:mm:ss') : '-',
       duration || '-'
@@ -885,22 +912,18 @@ function generateRekap() {
   
   // Write to rekap sheet
   if (rekapData.length > 0) {
-    rekapSheet.getRange(2, 1, rekapData.length, 6).setValues(rekapData);
+    rekapSheet.getRange(2, 1, rekapData.length, rekapData[0].length).setValues(rekapData);
     
-    // Format columns
-    const dataRange = rekapSheet.getRange(2, 1, rekapData.length, 6);
-    dataRange.setHorizontalAlignment('center');
-    
-    // Format duration column as number (if valid number)
-    // const durationRange = rekapSheet.getRange(2, 6, rekapData.length, 1);
-    // durationRange.setNumberFormat('0');
+    // Format columns to center
+    rekapSheet.getRange(2, 1, rekapData.length, rekapData[0].length).setHorizontalAlignment('center');
+    // Align Nama and Tujuan to Left
+    rekapSheet.getRange(2, 3, rekapData.length, 2).setHorizontalAlignment('left'); 
   }
   
   SpreadsheetApp.getUi().alert(
     'Rekap Berhasil!\n\n' +
     'Total entri: ' + rekapData.length + '\n' +
-    'Data yang diproses: ' + content.length + ' baris\n' +
-    'Metode: Sorted Chronological Linking'
+    'Metode: Sorted Chronological Linking with Purpose'
   );
 }
 

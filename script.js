@@ -24,7 +24,10 @@ const elements = {
     errorMessage: document.getElementById('errorMessage'),
     successTitle: document.getElementById('successTitle'),
     successText: document.getElementById('successText'),
-    errorText: document.getElementById('errorText')
+    errorText: document.getElementById('errorText'),
+    tujuanSelect: document.getElementById('tujuan'),
+    tujuanLainnyaContainer: document.getElementById('tujuanLainnyaContainer'),
+    tujuanLainnyaInput: document.getElementById('tujuanLainnya')
 };
 
 // ===================================
@@ -134,6 +137,7 @@ function showSuccess(data) {
         <strong>Nama:</strong> ${data.nama}<br>
         <strong>NISN:</strong> ${data.nisn}<br>
         <strong>Status:</strong> ${statusText}<br>
+        <strong>Tujuan:</strong> ${data.tujuan || '-'}<br>
         <strong>Waktu:</strong> ${formatTimestamp(data.timestamp)}
     `;
 
@@ -183,6 +187,19 @@ async function submitAbsensi(nisn) {
     // Buat FormData
     const formData = new FormData();
     formData.append('nisn', nisn);
+
+    // Logika pengambilan Tujuan
+    const tujuanSelect = document.getElementById('tujuan');
+    const tujuanLainnyaInput = document.getElementById('tujuanLainnya');
+
+    let finalTujuan = tujuanSelect.value;
+
+    // Jika pilih "Lainnya", ambil dari input teks
+    if (finalTujuan === 'Lainnya') {
+        finalTujuan = tujuanLainnyaInput.value.trim() || 'Lainnya (Tanpa Keterangan)';
+    }
+
+    formData.append('tujuan', finalTujuan);
 
     // Setup timeout
     const controller = new AbortController();
@@ -296,6 +313,21 @@ elements.nisnInput.addEventListener('paste', (e) => {
     const pastedText = (e.clipboardData || window.clipboardData).getData('text');
     const numbersOnly = pastedText.replace(/\D/g, '');
     e.target.value = numbersOnly;
+});
+
+/**
+ * Handle perubahan dropdown tujuan
+ */
+elements.tujuanSelect.addEventListener('change', (e) => {
+    if (e.target.value === 'Lainnya') {
+        elements.tujuanLainnyaContainer.classList.remove('hidden');
+        elements.tujuanLainnyaInput.focus();
+        elements.tujuanLainnyaInput.required = true;
+    } else {
+        elements.tujuanLainnyaContainer.classList.add('hidden');
+        elements.tujuanLainnyaInput.value = '';
+        elements.tujuanLainnyaInput.required = false;
+    }
 });
 
 // ===================================
